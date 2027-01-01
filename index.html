@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Castle Combo · Puntuador</title>
+<meta name="claude:search" content="Calculadora de puntuación en español para el juego de cartas Castle Combo (Château Combo), con la expansión Out of the Oubliette. Colocas las 9 cartas en el tablero de 3×3 de cada jugador, indicas llaves y oro, y calcula los puntos de cada carta, las bolsas y los desempates. Tapices medievales, castillo y estandartes como marcador. Herramienta no oficial, contador de puntos, scorer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4f9ccb"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@600;700&display=swap">
+<style>
+:root{--nob:#2b86c9;--fe:#9d55ab;--sab:#6f9a24;--mil:#cf3350;--art:#dd7419;--cam:#d6a312;
+--ink:#1e2b36;--soft:#4b5c69;--page:#dce6ea;--panel:#f6f9fa;--line:#b4c4cc;--stone:#a9bac3;--stone2:#98abb5;--mortar:#8498a3;--wood:#c99a6b;--wood2:#bb8a5a;--seal:#b3243a;--gold:#f0bd35;--act:#1d5f94;--onact:#fff;
+--sky1:#3f8fc4;--sky2:#bfe2ee;--hill1:#7fae58;--hill2:#5b8f45;--far:#6f93ab;--near:#41627a;--lit:#ffe08a;--orb:#fff3c4;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--ink:#e9eff2;--soft:#aebdc7;--page:#131c25;--panel:#1d2933;--line:#3b4c59;--stone:#3e4f5c;--stone2:#374754;--mortar:#2a3843;--wood:#6b4a30;--wood2:#5f412a;--act:#8cc7f0;--onact:#0e1a24;
+--sky1:#0e1a3a;--sky2:#3d4c7d;--hill1:#2b4a3d;--hill2:#1f382f;--far:#2b3b60;--near:#16223c;--lit:#ffc95a;--orb:#eef3ff;color-scheme:dark}}
+:root[data-theme=dark]{--ink:#e9eff2;--soft:#aebdc7;--page:#131c25;--panel:#1d2933;--line:#3b4c59;--stone:#3e4f5c;--stone2:#374754;--mortar:#2a3843;--wood:#6b4a30;--wood2:#5f412a;--act:#8cc7f0;--onact:#0e1a24;
+--sky1:#0e1a3a;--sky2:#3d4c7d;--hill1:#2b4a3d;--hill2:#1f382f;--far:#2b3b60;--near:#16223c;--lit:#ffc95a;--orb:#eef3ff;color-scheme:dark}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{font:17px/1.4 'Alegreya Sans',system-ui,sans-serif;color:var(--ink);background:var(--page);padding-bottom:88px}
+h1,h2,h3,.num{font-family:'Grenze Gotisch','Alegreya Sans',serif;font-weight:700;line-height:1}
+.num{font-variant-numeric:lining-nums tabular-nums}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.btn{min-height:44px;padding:6px 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font-weight:700}
+.btn.main{background:var(--act);color:var(--onact);border-color:var(--act)}.btn:disabled{opacity:.45;cursor:default}
+.ic{width:1.1em;height:1.1em;fill:currentColor;vertical-align:-.18em}
+.wrap{max-width:1160px;margin:auto;padding:0 16px}
+/* escena */
+#sky{position:relative;background:linear-gradient(var(--sky1),var(--sky2));height:clamp(190px,26vw,270px);overflow:hidden}
+#sky>svg{position:absolute;inset:auto 0 0;width:100%;height:100%}
+#sky .wrap{position:relative;padding-top:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(44px,8.5vw,84px);color:#fff;text-shadow:0 3px 0 rgba(10,30,50,.45),0 0 24px rgba(10,30,50,.35);line-height:.85}
+#sky .btns{display:flex;gap:8px}
+@media(max-width:600px){#sky{height:232px}#sky>svg{width:845px;height:190px;left:calc(72% - 570px);right:auto}}
+#wall{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='60'%3E%3Cpath d='M0 1.500H84M0 31.500H84M1.500 0V30M43.500 30V60' stroke='%23061a2a' stroke-opacity='.2' stroke-width='3'/%3E%3Cpath d='M4 4.500H84M0 34.500H41M46 34.500H84' stroke='%23fff' stroke-opacity='.16' stroke-width='2'/%3E%3C/svg%3E") 50% 0,var(--stone);box-shadow:inset 0 -10px 16px rgba(0,20,40,.18)}
+#flags{display:flex;gap:clamp(6px,2vw,22px);align-items:flex-start;justify-content:center;min-height:190px;padding-top:12px;padding-bottom:16px;position:relative}
+#flags:before{content:"";position:absolute;left:16px;right:16px;top:12px;height:8px;border-radius:4px;background:linear-gradient(#ffdf7d,#b98012)}
+.flag{position:relative;flex:1 1 0;max-width:150px;min-width:0;border:0;padding:18px 4px 30px;color:#fff;background:linear-gradient(90deg,rgba(0,0,0,.22),transparent 18% 82%,rgba(0,0,0,.22)),var(--f);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 20px),0 100%);height:var(--h);transition:height .5s cubic-bezier(.2,.9,.3,1.2);display:flex;flex-direction:column;align-items:center;opacity:.9}
+.flag[aria-pressed=true]{opacity:1;box-shadow:inset 0 0 0 4px var(--gold)}
+.flag:focus-visible{outline-offset:-8px;outline-color:#fff}
+.flag span{flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;font-size:15px}
+.flag b{font-size:clamp(34px,8vw,52px)}.flag small{font-size:13px;white-space:nowrap}
+.flag .ic{width:26px;height:26px;color:var(--gold);margin-top:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* tablero */
+#cols{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding-top:20px}
+@media(min-width:900px){#cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+#who{display:flex;gap:8px;margin-bottom:12px}#who input{flex:1;min-width:0;font-family:'Grenze Gotisch';font-weight:700;font-size:26px;line-height:1;border:0;border-bottom:2px solid var(--line);background:none;min-height:44px;padding:2px 4px;border-radius:0}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:540px;margin:auto}
+.cell{position:relative;aspect-ratio:3/4;border:0;border-radius:10px;padding:0;overflow:hidden;text-align:center}
+.cell.empty{border:2px dashed var(--line);background:var(--panel);color:var(--soft);font-weight:700;font-size:15px}
+.cell.sel{outline:3px solid var(--act);outline-offset:1px}
+.cell.castle{background:linear-gradient(var(--mortar) 2px,transparent 2px) 0 0/100% 18px,var(--stone)}
+.cell.village{background:repeating-linear-gradient(90deg,var(--wood) 0 20px,var(--wood2) 20px 22px)}
+.cell.back{background:conic-gradient(from 45deg,var(--near) 25%,var(--far) 0 50%,var(--near) 0 75%,var(--far) 0) 0 0/34px 34px;color:#fff;font-weight:700}
+.cell.back span{position:absolute;inset:auto 0 0;background:rgba(10,22,35,.82);padding:6px 2px;font-size:14px;line-height:1.1}
+.tap{position:absolute;left:12%;right:12%;top:5%;height:61%;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.28),transparent 62%),radial-gradient(circle,rgba(255,255,255,.16) 1.5px,transparent 2px) 0 0/12px 12px,var(--cloth);border-top:4px solid var(--gold);clip-path:polygon(0 0,100% 0,100% 94%,87.5% 100%,75% 94%,62.5% 100%,50% 94%,37.5% 100%,25% 94%,12.5% 100%,0 94%);display:grid;place-items:center}
+.tap svg{width:66%;max-height:78%;fill:#fffdf3;filter:drop-shadow(0 2px 0 rgba(15,20,35,.55)) drop-shadow(0 0 1px rgba(15,20,35,.8))}
+.coin{display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe590,var(--gold) 55%,#c88d14);color:#3a2604;box-shadow:0 0 0 2px #7c5510;font:700 19px/1 'Grenze Gotisch';width:27px;height:27px;flex:none}
+.cell .coin{position:absolute;left:5px;top:5px}
+.sh{display:grid;place-items:center;width:25px;height:28px;background:var(--s);clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);color:#fff}
+.sh svg{width:15px;height:15px;margin-top:-5px;fill:#fff;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+.cell .shs{position:absolute;right:4px;top:4px;display:grid;gap:2px;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.nm{position:absolute;left:0;right:0;bottom:0;height:32%;display:flex;align-items:center;justify-content:flex-start;text-align:left;background:#fdf6df;color:#2a2116;padding:2px 40px 2px 6px;font-weight:700;font-size:clamp(13px,3.7vw,16px);line-height:1;hyphens:auto;overflow-wrap:anywhere}
+.seal{position:absolute;right:4px;bottom:5px;min-width:36px;height:36px;padding:0 5px;border-radius:18px;display:grid;place-items:center;background:var(--seal);color:#fff;font-size:23px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 1px 2px rgba(0,0,0,.4)}
+.seal.z{background:#6c6a66}
+.pur{position:absolute;left:5px;bottom:34%;background:#4a2f16;color:#ffe590;border-radius:6px;padding:1px 6px;font-weight:700;font-size:14px}
+#hint{margin:10px auto 0;max-width:540px;color:var(--soft);text-align:center;min-height:1.4em}
+#res2{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:540px;margin:14px auto 0}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.step label{font-weight:700;display:flex;gap:6px;align-items:center}.step div{display:flex;gap:4px;margin:6px 0}
+.step button{width:44px;height:44px;flex:none;border-radius:8px;border:1px solid var(--line);background:var(--page);font-size:22px;font-weight:700;line-height:1}
+.step input{width:100%;min-width:0;text-align:center;font-size:24px;border:0;background:none;height:44px;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{display:none}
+.step small{display:block;font-size:14px;color:var(--soft);line-height:1.25}
+#det{max-width:540px;margin:22px auto 0}#det h2,#pick h2{font-size:30px;margin-bottom:8px}
+#lines{list-style:none;padding:0}#lines li{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+#lines small{font-size:15px;color:var(--soft)}#lines b{font-size:24px;grid-row:span 2;align-self:center}
+.tot{display:flex;justify-content:space-between;font-size:34px;padding-top:10px}
+.note{color:var(--soft);font-size:15px}
+/* catálogo */
+#pick{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.ph{display:flex;gap:12px;align-items:center;margin-bottom:10px}.ph div:nth-child(2){flex:1;min-width:0}.ph p{line-height:1.15}.ph h2{margin:0!important}
+#mini{display:grid;grid-template-columns:repeat(3,13px);gap:3px;flex:none}#mini i{height:16px;border-radius:2px;border:1px solid var(--soft)}#mini .f{background:var(--soft)}#mini .s{background:var(--act);border-color:var(--act);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--act)}
+#b-close{display:none}
+#q{width:100%;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--page);padding:6px 12px}
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fl button,.fl select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--page);padding:4px 11px;font-weight:700;font-size:16px}
+.fl .sq{width:44px;padding:0;display:grid;place-items:center}
+.fl button[aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act)}
+#list{margin-top:12px;display:grid;gap:8px}
+.row{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--page);padding:0 10px 0 0;overflow:hidden;min-height:76px;align-items:center}
+.row:hover:enabled{border-color:var(--act)}.row:disabled{cursor:default}.row:disabled .tx>:not(u){opacity:.55}
+.th{align-self:stretch;position:relative;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,255,255,.16) 1.5px,transparent 2px) 0 0/12px 12px,var(--cloth)}
+.th svg{width:38px;height:38px;fill:#fffdf3;filter:drop-shadow(0 2px 0 rgba(15,20,35,.55))}
+.tx{padding:8px 0;display:grid;gap:3px;line-height:1.2}.tx strong{font-size:18px;line-height:1.1}.tx em{font-style:normal;color:var(--soft);font-size:14px}
+.mt{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--soft)}.mt .coin{width:24px;height:24px;font-size:17px}.mt .sh{width:21px;height:24px}.mt .sh svg{width:13px;height:13px}
+.tx u{text-decoration:none;font-weight:700;font-size:14px}
+#b-back{width:100%;margin-top:10px}
+@media(max-width:899px){#pick{display:none}body.pk{overflow:hidden}body.pk #pick{display:block;position:fixed;inset:0;z-index:5;overflow:auto;border:0;border-radius:0;padding-bottom:80px;overscroll-behavior:contain}#b-close{display:block}.ph{position:sticky;top:-14px;background:var(--panel);z-index:1;padding:10px 0;margin-top:-10px}}
+dialog{margin:auto;border:0;border-radius:14px;padding:0;width:min(440px,calc(100vw - 24px));max-height:88vh;background:var(--panel);color:var(--ink)}dialog::backdrop{background:rgba(8,18,30,.6)}
+.dh{position:relative;height:150px;background:var(--cloth,var(--near));display:grid;place-items:center}.dh svg{width:110px;height:110px;fill:#fffdf3;filter:drop-shadow(0 3px 0 rgba(15,20,35,.5))}
+.db{padding:18px;display:grid;gap:10px}.db h2{font-size:32px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.db a{color:var(--act)}
+#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:16px;width:max-content;max-width:calc(100vw - 24px);background:#14212c;color:#fff;border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;min-height:48px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
+#toast button{min-height:44px;border:0;background:none;color:#ffd969;font-weight:700;padding:0 10px}
+</style></head><body>
+<script src="icons.js"></script>
+<div id="app">
+<header id="sky">
+<svg viewBox="0 0 1200 270" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<circle cx="610" cy="78" r="38" fill="var(--orb)"/>
+<g fill="#fff" opacity=".28"><path d="M250 92q18-26 44-10 26-28 52 2 26-4 26 18H240q-4-8 10-10zM850 66q14-20 36-8 22-22 44 2 22-2 22 14H842q-4-6 8-8z"/></g>
+<path d="M0 200Q200 120 430 190T900 170T1200 190V270H0z" fill="var(--hill1)"/>
+<g fill="var(--near)"><path d="M610 236V140h10v-9h10v9h10v-9h10v9h10v-9h10v9h10v40h30V96h-6V80h9v8h9v-8h9v8h9v-8h9v8h9v-8h9v16h-6v84h34V54h-7V36h10v9h10v-9h10v9h10v-9h10v9h10v-9h10v18h-7v126h32V104h-6V88h9v8h9v-8h9v8h9v-8h9v8h9v-8h9v16h-6v76h28v-40h10v-9h10v9h10v-9h10v9h10v-9h10v9h10v96z"/>
+<path d="M708 80l29-44 29 44zM866 88l29-44 29 44zM782 36l40-56 40 56z" fill="var(--mil)"/></g>
+<g stroke="var(--near)" stroke-width="3"><path d="M737 38V14M895 46V22" /></g><path d="M738 14l26 7-26 8zM896 22l26 7-26 8z" fill="var(--gold)"/>
+<g fill="var(--lit)"><path d="M728 118q9-14 18 0v22h-18zM812 82q10-16 20 0v26h-20zM812 134q10-16 20 0v26h-20zM886 128q9-14 18 0v22h-18zM640 172q7-10 14 0v16h-14zM982 172q7-10 14 0v16h-14z"/></g>
+<path d="M792 236v-36q30-38 60 0v36z" fill="var(--hill2)" opacity=".75"/>
+<g><path d="M150 236v-40h62v40zM262 240v-52h54v52zM352 238v-34h66v34zM72 240v-32h48v32z" fill="var(--wood)"/><path d="M140 198l41-36 41 36zM252 190l37-44 37 44zM342 206l43-32 43 32zM62 210l34-28 34 28z" fill="var(--mil)"/><path d="M252 190l37-44 37 44zM62 210l34-28 34 28z" fill="var(--art)"/>
+<path d="M172 210h14v14h-14zM282 202h13v15h-13zM370 214h12v12h-12zM394 214h12v12h-12zM90 218h11v11H90z" fill="var(--lit)"/></g>
+<path d="M0 238Q300 212 600 232T1200 226V270H0z" fill="var(--hill2)"/>
+<path d="M0 270V246h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40v-12h40v12h40V270z" fill="var(--stone)"/>
+</svg>
+<div class="wrap"><h1>Castle Combo</h1><div class="btns"><button class="btn" id="b-help">Reglas</button><button class="btn" id="b-new">Nueva</button></div></div>
+</header>
+<div id="wall"><div class="wrap" id="flags"></div></div>
+<main class="wrap" id="cols">
+<section id="mine" aria-label="Tablero del jugador">
+<div id="who"><input id="name" aria-label="Nombre del jugador" maxlength="20" autocomplete="off"><button class="btn" id="b-add">Añadir</button><button class="btn" id="b-del">Quitar</button></div>
+<div id="board"></div><p id="hint" aria-live="polite"></p>
+<div id="res2">
+<div class="step"><label for="k"><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg>Llaves</label><div><button data-st="k,-1" aria-label="Una llave menos">−</button><input id="k" type="number" inputmode="numeric" min="0" max="99"><button data-st="k,1" aria-label="Una llave más">+</button></div><small>1 punto cada una.</small></div>
+<div class="step"><label for="g"><svg class="ic" aria-hidden="true"><use href="#i-gold"/></svg>Oro total</label><div><button data-st="g,-1" aria-label="Un oro menos">−</button><input id="g" type="number" inputmode="numeric" min="0" max="199"><button data-st="g,1" aria-label="Un oro más">+</button></div><small id="gn"></small></div></div>
+<div id="det"></div></section>
+<section id="pick" aria-label="Elegir carta">
+<div class="ph"><div id="mini" aria-hidden="true"></div><div><h2>Elige carta</h2><p id="where" class="note" aria-live="polite"></p></div><button class="btn" id="b-close">Cerrar</button></div>
+<input id="q" type="search" placeholder="Nombre en español o inglés" aria-label="Buscar carta" autocomplete="off">
+<div class="fl" id="f1"></div><div class="fl" id="f2"></div>
+<button class="btn" id="b-back">Poner carta boca abajo</button>
+<div id="list"></div></section>
+</main></div>
+<div id="toast" role="status" hidden></div><dialog id="dlg"></dialog>
+<script id="engine">
+/* Motor de puntuación puro. Carta: id, es, en, mazo, coste, escudos, descuento, regla, expansión. */
+const CARDS=[
+["lookout","Vigía","Lookout","castle",6,"mil",0,"types col 4",0],
+["knight","Caballero","Knight","castle",5,"mil",0,"shield nob cross 3",0],
+["general","General","General","castle",7,"mil",0,"triple 6",0],
+["captain","Capitán","Captain","castle",5,"mil mil",1,"pos 001001001 8",0],
+["officer","Oficial","Officer","castle",5,"mil",0,"set nob+mil 4",0],
+["mercenary","Mercenario","Mercenary","village",6,"mil cam",0,"set fe+mil+cam 7",0],
+["master-at-arms","Maestro de armas","Master-at-arms","village",2,"mil mil",0,"purse 4 2",0],
+["blacksmith","Herrera","Blacksmith","village",5,"mil art",0,"double 2 2",0],
+["squire","Escudero","Squire","village",0,"mil",1,"shield art cross 2",0],
+["bombardier","Artillero","Bombardier","village",2,"mil",0,"shield mil col 3",0],
+["militiaman","Miliciano","Militiaman","village",2,"mil",0,"shield mil row 3",0],
+["barbarian","Bárbaro","Barbarian","village",2,"mil",0,"no sab 10",0],
+["executioner","Verdugo","Executioner","village",0,"mil",0,"deck castle 1",0],
+["guildmaster","Maestro gremial","Guildmaster","castle",5,"art art",0,"pos 000000111 5",0],
+["glassblower","Soplador de vidrio","Glassblower","castle",5,"art",0,"set fe+art 4",0],
+["pawnbroker","Prestamista","Pawnbroker","castle",4,"art",0,"cost 4 3",0],
+["banker","Banquera","Banker","castle",7,"art",0,"stored 1",0],
+["potter","Alfarero","Potter","village",2,"art art",0,"purse 4 2",0],
+["carpenter","Carpintero","Carpenter","village",0,"art",0,"facedown 8",0],
+["locksmith","Cerrajero","Locksmith","village",4,"art cam",0,"keys 1",0],
+["stonemason","Cantera","Stonemason","village",3,"art",1,"shield art col 3",0],
+["armorer","Armera","Armorer","village",3,"art",1,"shield mil cross 3",0],
+["spice-merchant","Mercader de especias","Spice Merchant","village",0,"art",0,"pos 000111000 5",0],
+["clockmaker","Relojera","Clockmaker","village",3,"art",0,"shield art row 3",0],
+["innkeeper","Posadero","Innkeeper","village",0,"art",0,"purse 6 2",0],
+["chatelaine","Castellana","Chatelaine","castle",2,"nob art",1,"types row 2",0],
+["duchess","Duquesa","Duchess","castle",5,"nob nob",0,"pos 111000000 8",0],
+["his-majesty","Su Majestad el Rey","His Majesty","castle",6,"nob fe",0,"shield nob col 4",0],
+["queen-mother","Reina madre","Queen Mother","castle",3,"nob nob",0,"purse 5 2",0],
+["jester","Bufón","Jester","castle",3,"nob",0,"shield nob cross 2",0],
+["chancellor","Canciller","Chancellor","castle",6,"nob sab",0,"deck castle 2",0],
+["princess","Princesa","Princess","castle",3,"nob",1,"shield nob row 3",0],
+["prince","Príncipe","Prince","castle",6,"nob",0,"shield nob row 4",0],
+["her-majesty-the-queen","Su Majestad la Reina","Her Majesty the Queen","castle",7,"nob",0,"set nob+sab+art 10",0],
+["baron","Barón","Baron","castle",3,"nob",1,"no cam 10",0],
+["steward","Mayordomo","Steward","castle",0,"nob",0,"purse 3 2",0],
+["royal-guard","Guardia real","Royal Guard","castle",4,"nob mil",0,"shield nob col 3",0],
+["stable-boy","Mozo de cuadra","Stable Boy","village",4,"nob cam",0,"shield cam col 3",0],
+["nun","Monja","Nun","castle",3,"fe",0,"shield fe col 3",0],
+["devout","Devoto","Devout","castle",4,"fe",0,"no art 10",0],
+["his-holiness","Su Santidad","His Holiness","castle",7,"fe",0,"missingTypes 6",0],
+["cardinal","Cardenal","Cardinal","castle",4,"fe",0,"shield fe row 3",0],
+["templar","Templario","Templar","castle",5,"fe mil",0,"keys 1",0],
+["pilgrim","Peregrino","Pilgrim","castle",6,"fe",1,"types row 4",0],
+["chaplain","Capellán","Chaplain","castle",5,"fe",0,"deck village 2",0],
+["gravedigger","Sepulturero","Gravedigger","castle",4,"fe sab",0,"purse 8 2",0],
+["scribe","Escriba","Scribe","castle",4,"fe",0,"shield sab cross 3",0],
+["mother-superior","Madre superiora","Mother Superior","castle",5,"fe fe",0,"pos 111000000 5",0],
+["monk","Monje","Monk","village",4,"fe cam",0,"shield cam cross 2",0],
+["sculptor","Escultora","Sculptor","village",3,"fe art",0,"purse 7 2",0],
+["miraculously-cured","¡Curado de milagro!","Miraculously cured!","village",2,"fe fe",0,"purse 4 2",0],
+["vicar","Vicario","Vicar","village",0,"fe",0,"purse 5 2",0],
+["astronomer","Astrónomo","Astronomer","castle",5,"sab sab",1,"pos 100100100 8",0],
+["alchemist","Alquimista","Alchemist","castle",6,"sab",1,"discount 4",0],
+["professor","Profesor","Professor","castle",4,"sab",0,"shield sab row 3",0],
+["apothecary","Boticaria","Apothecary","castle",3,"sab",1,"shield sab col 3",0],
+["goldsmith","Orfebre","Goldsmith","castle",4,"sab art",0,"pos 100100100 6",0],
+["architect","Arquitecta","Architect","castle",4,"sab",1,"types grid 2",0],
+["patron","Mecenas","Patron","castle",7,"sab",0,"cost 5+ 5",0],
+["judge","Juez","Judge","castle",4,"sab",0,"pair 3",0],
+["winemaker","Vinatero","Winemaker","village",2,"sab cam",0,"types col 2",0],
+["spy","Espía","Spy","village",4,"sab mil",0,"pos 010010010 6",0],
+["inventor","Inventor","Inventor","village",2,"sab sab",0,"deck village 1",0],
+["doctor","Médico","Doctor","village",5,"sab",0,"set sab+cam 4",0],
+["philosopher","Filósofa","Philosopher","village",2,"sab",1,"no mil 10",0],
+["brigand","Bandolero","Brigand","village",7,"cam",0,"deck village 7/3",0],
+["beggar","Mendiga","Beggar","village",0,"cam",0,"shield fe cross 2",0],
+["shepherd","Pastora","Shepherd","village",5,"cam",0,"shield cam row 3",0],
+["farmer","Granjera","Farmer","village",5,"cam cam",0,"pos 000000111 7",0],
+["woodcutter","Leñador","Woodcutter","village",0,"cam",0,"pos 001001001 5",0],
+["witch","Bruja","Witch","village",4,"cam",0,"no fe 9",0],
+["farmhand","Jornalera","Farmhand","village",0,"cam",1,"purse 5 2",0],
+["traveler","Viajera","Traveler","village",0,"cam",0,"cost 0 2",0],
+["usurper","Usurpador","Usurper","village",5,"cam",0,"deck castle 2",0],
+["fisherman","Pescador","Fisherman","village",2,"cam cam",1,"pos 101000101 4",0],
+["revolutionary","Revolucionaria","Revolutionary","village",4,"cam",0,"no nob 9",0],
+["baker","Panadera","Baker","village",0,"cam",0,"pos 010101010 3",0],
+["beekeeper","Apicultor","Beekeeper","village",2,"cam",0,"purse 9 2",0],
+["lady-in-the-iron-mask","Dama de la máscara de hierro","Lady in the Iron Mask","castle",8,"nob fe sab",0,"costs 3",1],
+["toady","Adulador","Toady","castle",7,"nob",0,"costsum row 1",1],
+["conspirator","Conspirador","Conspirator","castle",1,"fe",0,"nodiscount 8",1],
+["playwright","Dramaturga","Playwright","castle",3,"sab",0,"double 1 2",1],
+["the-cardinal-s-hand","La mano del cardenal","The Cardinal's Hand","castle",0,"mil",0,"any fe row 5",1],
+["printer","Impresora","Printer","castle",0,"art",0,"any sab col 5",1],
+["king-of-beggars","Rey de los mendigos","King of Beggars","village",5,"mil art cam",0,"nofacedown 12",1],
+["art-forger","Falsificadora de arte","Art Forger","village",4,"sab",0,"any mil row 7",1],
+["cutpurse","Ratera","Cutpurse","village",3,"mil",0,"nopurse 10",1],
+["peddler","Buhonero","Peddler","village",7,"art",0,"costsum col 1",1],
+["prince-of-thieves","Príncipe de los ladrones","Prince of Thieves","village",4,"cam",0,"locks 4",1],
+["fortune-teller","Adivina","Fortune Teller","village",1,"cam cam",0,"any nob col 3",1]
+].map(([id,es,en,deck,cost,sh,disc,rule,exp])=>({id,es,en,deck,cost,sh:sh.split(' '),disc:!!disc,rule:rule.split(' '),exp:!!exp}));
+const C=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const SH={nob:'Nobleza',fe:'Fe',sab:'Erudición',mil:'Ejército',art:'Artesanía',cam:'Campesinado'},SK=Object.keys(SH);
+const DK={castle:'Castillo',village:'Aldea'},SC={row:'en su fila',col:'en su columna',cross:'en su fila y columna',grid:'en tu tablero'};
+const POS={'111000000':'la fila de arriba','000111000':'la fila central','000000111':'la fila de abajo','100100100':'la columna izquierda','010010010':'la columna central','001001001':'la columna derecha','101000101':'una esquina','010101010':'el centro de un lado'};
+const pu=n=>n+(n==1?' punto':' puntos');
+const TXT={
+  shield:(s,a,n)=>`${pu(n)} por escudo de ${SH[s]} ${SC[a]}`,
+  types:(a,n)=>`${pu(n)} por tipo de escudo distinto ${SC[a]}`,
+  missingTypes:n=>`${pu(n)} por tipo de escudo que te falte`,
+  no:(s,n)=>`${pu(n)} si no tienes escudos de ${SH[s]}`,
+  set:(s,n)=>`${pu(n)} por conjunto de ${s.split('+').map(x=>SH[x]).join(' + ')}`,
+  triple:n=>`${pu(n)} por cada 3 escudos iguales`,
+  keys:n=>`${pu(n)} por llave`,
+  purse:(m,n)=>`Bolsa: ${pu(n)} por oro guardado, máximo ${m}`,
+  stored:n=>`${pu(n)} por oro guardado en todas tus bolsas`,
+  deck:(d,n)=>n.includes('/')?`${pu(n.split('/')[0])} por cada ${n.split('/')[1]} cartas de ${DK[d]}`:`${pu(n)} por carta de ${DK[d]}`,
+  pair:n=>`${pu(n)} por pareja de Castillo y Aldea`,
+  double:(k,n)=>`${pu(n)} por carta con ${k==1?'un solo escudo':'dos escudos'}`,
+  cost:(k,n)=>`${pu(n)} por carta de coste ${k.replace('+',' o más')}`,
+  discount:n=>`${pu(n)} por carta con descuento`,
+  pos:(m,n)=>`${pu(n)} si está en ${POS[m]}`,
+  facedown:n=>`${pu(n)} si tienes alguna carta boca abajo`,
+  nofacedown:n=>`${pu(n)} si no tienes cartas boca abajo`,
+  nodiscount:n=>`${pu(n)} si no tienes cartas con descuento`,
+  nopurse:n=>`${pu(n)} si no tienes cartas de bolsa`,
+  locks:n=>`${pu(n)} por carta con candado`,
+  costs:n=>`${pu(n)} por coste distinto entre tus cartas`,
+  costsum:a=>`Suma de los costes de las cartas ${SC[a]}`,
+  any:(s,a,n)=>`${pu(n)} si hay algún escudo de ${SH[s]} ${SC[a]}`};
+const txt=c=>TXT[c.rule[0]](...c.rule.slice(1));
+/* cells: 9 posiciones por filas; null vacía, 'x' boca abajo, o id. gold: oro total, guardado o no. */
+function solve(cells,keys,gold){
+  const G=cells.map(x=>x&&x!=='x'?C[x]:null),up=G.filter(Boolean),back=cells.filter(x=>x==='x').length;
+  const isP=c=>c.rule[0]==='purse';
+  const inS=(i,a)=>G.filter((c,j)=>c&&(a==='grid'||(a!=='col'&&(j/3|0)===(i/3|0))||(a!=='row'&&j%3===i%3)));
+  const shs=L=>L.flatMap(c=>c.sh),cnt=(s,L=up)=>shs(L).filter(x=>x===s).length,types=L=>new Set(shs(L)).size;
+  let left=gold;const store=G.map(c=>{if(!c||!isP(c))return 0;const n=Math.min(left,+c.rule[1]);left-=n;return n});
+  const stored=gold-left,nDeck=d=>up.filter(c=>c.deck===d).length;
+  const ev=(c,i)=>{const[k,a,b,d]=c.rule;switch(k){ // devuelve [veces, puntos]
+    case'shield':return[cnt(a,inS(i,b)),d];
+    case'types':return[types(inS(i,a)),b];
+    case'missingTypes':return[6-types(up),a];
+    case'no':return[cnt(a)?0:1,b];
+    case'set':return[Math.min(...a.split('+').map(s=>cnt(s))),b];
+    case'triple':return[SK.reduce((n,s)=>n+(cnt(s)/3|0),0),a];
+    case'keys':return[keys,a];
+    case'purse':return[store[i],b];
+    case'stored':return[stored,a];
+    case'deck':{const[n,z=1]=b.split('/');return[nDeck(a)/z|0,n]}
+    case'pair':return[Math.min(nDeck('castle'),nDeck('village')),a];
+    case'double':return[up.filter(x=>x.sh.length==a).length,b];
+    case'cost':return[up.filter(x=>a.endsWith('+')?x.cost>=parseInt(a):x.cost==a).length,b];
+    case'discount':return[up.filter(x=>x.disc).length,a];
+    case'pos':return[+a[i],b];
+    case'facedown':return[back?1:0,a];
+    case'nofacedown':return[back?0:1,a];
+    case'nodiscount':return[up.some(x=>x.disc)?0:1,a];
+    case'nopurse':return[up.some(isP)?0:1,a];
+    case'locks':return[up.filter(x=>x.exp).length,a]; // las 12 de la expansión llevan candado
+    case'costs':return[new Set(up.map(x=>x.cost)).size,a];
+    case'costsum':return[inS(i,a).reduce((n,x)=>n+x.cost,0),b];
+    case'any':return[cnt(a,inS(i,b))?1:0,d]}};
+  const cards=cells.map((x,i)=>{const c=G[i];if(!c)return x?{back:true,pts:0}:null;const[n,v]=ev(c,i);return{c,n,v:+v,pts:n*v,store:store[i],cap:isP(c)?+c.rule[1]:0}});
+  return{cards,keys,left,stored,cap:cards.reduce((n,x)=>n+(x?.cap||0),0),n:cells.filter(Boolean).length,total:cards.reduce((n,x)=>n+(x?.pts||0),0)+keys};
+}
+</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`),KEY='castle-combo-1';
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const ic=(k,c='ic')=>`<svg class="${c}" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+const shd=s=>`<span class="sh" style="--s:var(--${s})" title="${SH[s]}">${ic('s-'+s,'')}</span>`;
+const cloth=c=>{const v=c.sh.map(s=>`var(--${s})`);return'--cloth:'+(v.length===1||v[0]===v[1]?v[0]:v.length===2?`conic-gradient(${v[1]} 25%,${v[0]} 0 50%,${v[1]} 0 75%,${v[0]} 0)`:`linear-gradient(90deg,${v[0]} 33.3%,${v[1]} 0 66.6%,${v[2]} 0)`)};
+const FC=['#1f6aa8','#b02a44','#557a17','#81408f','#ab4f0d'];
+const WH=i=>['Fila de arriba','Fila central','Fila de abajo'][i/3|0]+', '+['izquierda','centro','derecha'][i%3];
+const pl=n=>({name:'Jugador '+n,c:Array(9).fill(null),k:0,g:0});
+const fresh=()=>({p:[pl(1),pl(2)],cur:0,exp:false});
+const valid=d=>d&&Array.isArray(d.p)&&d.p.length>0&&d.p.length<6&&d.p[d.cur]&&d.p.every(p=>typeof p.name==='string'&&Array.isArray(p.c)&&p.c.length===9&&p.c.every(x=>x===null||x==='x'||C[x])&&p.k>=0&&p.g>=0);
+let st=fresh(),sel=0,move=null,undoTo=null,timer=0,F={d:'',s:'',c:''};
+const me=()=>st.p[st.cur],score=p=>solve(p.c,p.k,p.g),snap=()=>JSON.stringify(st);
+const owner=id=>st.p.findIndex(p=>p.c.includes(id)),empty=()=>me().c.indexOf(null);
+const wide=matchMedia('(min-width:900px)');
+function save(){try{localStorage.setItem(KEY,snap())}catch{}window.claude?.hot?.snapshot?.(()=>st)}
+function toast(m,u){clearTimeout(timer);undoTo=u||null;$('toast').innerHTML=`<span>${esc(m)}</span>`+(u?'<button id="b-undo">Deshacer</button>':'');$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,u?7000:3500)}
+function sheet(on){const was=document.body.classList.contains('pk');document.body.classList.toggle('pk',on);const block=on&&!wide.matches;for(const e of[$('sky'),$('wall'),$('mine')])e.inert=block;
+  if(on){if(block){$('pick').scrollTop=0;$('b-close').focus()}}else if(was&&sel>=0)$('board').children[sel]?.focus({preventScroll:true})}
+wide.addEventListener('change',()=>sheet(false));
+
+function drawFlags(){
+  const R=st.p.map(score),on=R.filter(r=>r.n),top=Math.max(...on.map(r=>r.total)),T=on.filter(r=>r.total===top),bl=Math.max(...T.map(r=>r.left)),max=Math.max(50,...R.map(r=>r.total));
+  $('flags').innerHTML=st.p.map((p,i)=>{const r=R[i],w=on.length>1&&r.n&&r.total===top&&r.left===bl,shared=T.filter(x=>x.left===bl).length>1;
+    const note=w?(shared?'Empate':T.length>1?'Por oro':'En cabeza'):r.n<9?r.n+' de 9':'9 cartas';
+    return`<button class="flag" data-p="${i}" aria-pressed="${i===st.cur}" style="--f:${FC[i]};--h:${140+Math.round(64*r.total/max)}px" aria-label="${esc(p.name)}: ${r.total} puntos, ${note}"><span>${esc(p.name)}</span><b class="num">${r.total}</b><small>${note}</small>${w?ic('crown'):''}</button>`}).join('')}
+function drawBoard(){
+  const p=me(),r=score(p);if(document.activeElement!==$('name'))$('name').value=p.name;
+  $('b-add').disabled=st.p.length>4;$('b-del').disabled=st.p.length<2;
+  $('board').innerHTML=p.c.map((x,i)=>{const s=(move===null?wide.matches&&sel===i:move===i)?' sel':'',k=r.cards[i];
+    if(!x)return`<button class="cell empty${s}" data-i="${i}" aria-label="${WH(i)}: vacía">${move===null?'Añadir':'Aquí'}</button>`;
+    if(x==='x')return`<button class="cell back${s}" data-i="${i}" aria-label="${WH(i)}: carta boca abajo"><span>Boca abajo</span></button>`;
+    const c=k.c;return`<button class="cell ${c.deck}${s}" data-i="${i}" style="${cloth(c)}" aria-label="${WH(i)}: ${esc(c.es)}, ${k.pts} puntos"><span class="tap">${ic('c-'+c.id,'')}</span><span class="coin">${c.cost}</span><span class="shs">${c.sh.map(shd).join('')}</span>${k.cap?`<span class="pur">${k.store}/${k.cap}</span>`:''}<span class="nm" lang="es">${esc(c.es)}</span><span class="seal num${k.pts?'':' z'}">${k.pts}</span></button>`}).join('');
+  $('hint').textContent=move!==null?'Toca la casilla de destino. Si hay una carta, se intercambian.':r.n?'Toca una carta para ver su cálculo, moverla o cambiarla.':'Coloca las 9 cartas tal como quedaron en la mesa.';
+  for(const k of['k','g'])if(document.activeElement!==$(k))$(k).value=p[k];
+  $('gn').textContent=r.cap?`${r.stored} en bolsas (caben ${r.cap}), ${r.left} de sobra para desempatar.`:'Solo sirve para desempatar: no tienes bolsas.';
+  $('det').innerHTML=r.n||r.keys?`<h2>Recuento</h2>${r.n<9?`<p class="note">Provisional: ${9-r.n>1?`faltan ${9-r.n} cartas`:'falta 1 carta'}.</p>`:''}<ul id="lines">${r.cards.map(k=>!k?'':k.back?'<li><strong>Carta boca abajo</strong><b class="num">0</b><small>No puntúa.</small></li>':`<li><strong>${esc(k.c.es)}</strong><b class="num">${k.pts}</b><small>${why(k)}</small></li>`).join('')}<li><strong>Llaves</strong><b class="num">${r.keys}</b><small>1 punto por llave</small></li></ul><div class="tot num"><span>Total</span><span>${r.total}</span></div>`:''}
+const ONE=['no','pos','facedown','nofacedown','nodiscount','nopurse','any'];
+const why=k=>esc(txt(k.c))+(ONE.includes(k.c.rule[0])?(k.n?': se cumple':': no se cumple'):k.c.rule[0]==='costsum'?'':`: ${k.n} × ${k.v}`);
+function drawPick(){
+  const p=me();$('mini').innerHTML=p.c.map((x,i)=>`<i class="${i===sel?'s':x?'f':''}"></i>`).join('');
+  $('where').textContent=sel<0?'Tablero completo. Toca una carta para cambiarla.':WH(sel)+(p.c[sel]?' (sustituye a la actual)':'');
+  $('b-back').disabled=sel<0;
+  $('f1').innerHTML=[['','Todas'],['castle','Castillo'],['village','Aldea']].map(([k,v])=>`<button data-fd="${k}" aria-pressed="${F.d===k}">${v}</button>`).join('')+`<select id="fc" aria-label="Filtrar por coste"><option value="">Coste</option>${[0,1,2,3,4,5,6,7,8].map(n=>`<option ${F.c===String(n)?'selected':''} value="${n}">Coste ${n}</option>`).join('')}</select>`;
+  $('f2').innerHTML=SK.map(s=>`<button class="sq" data-fs="${s}" aria-pressed="${F.s===s}" aria-label="Escudo de ${SH[s]}" title="${SH[s]}">${shd(s)}</button>`).join('')+`<button data-exp aria-pressed="${st.exp}">Expansión</button>`;
+  drawList()}
+function drawList(){const q=norm($('q').value.trim());
+  const L=CARDS.filter(c=>(st.exp||!c.exp)&&(!F.d||c.deck===F.d)&&(!F.s||c.sh.includes(F.s))&&(F.c===''||c.cost==F.c)&&(!q||norm(c.es+' '+c.en).includes(q))).sort((a,b)=>a.es.replace('¡','').localeCompare(b.es.replace('¡',''),'es'));
+  $('list').innerHTML=L.map(c=>{const o=owner(c.id);return`<button class="row" data-c="${c.id}" ${o>=0||sel<0?'disabled':''} style="${cloth(c)}"><span class="th">${ic('c-'+c.id,'')}</span><span class="tx"><strong>${esc(c.es)}</strong><em lang="en">${esc(c.en)}</em><span class="mt"><span class="coin">${c.cost}</span>${c.sh.map(shd).join('')} ${DK[c.deck]}${c.disc?' · con descuento':''}${c.exp?' · expansión':''}</span><span>${esc(txt(c))}</span>${o>=0?`<u>En el tablero de ${esc(st.p[o].name)}</u>`:''}</span></button>`}).join('')||`<p class="note">Ninguna carta coincide.${st.exp?'':' Si es de la expansión, activa el botón «Expansión».'} <button class="btn" id="b-clear">Quitar filtros</button></p>`}
+function draw(){drawFlags();drawBoard();drawPick();save()}
+function put(x){if(sel<0)return;const p=me(),re=!!p.c[sel],b=snap();p.c[sel]=x;const was=sel;sel=empty();$('q').value='';F={d:'',s:'',c:''};
+  if(re||sel<0){if(!wide.matches){sel=sel<0?was:sel;sheet(false);sel=empty()}draw();toast(re?'Carta cambiada.':'Tablero completo. Revisa llaves y oro.',re?b:null)}
+  else{draw();if(wide.matches)$('q').focus({preventScroll:true});else $('pick').scrollTop=0}}
+function openCell(i){const p=me(),k=score(p).cards[i],d=$('dlg');
+  const a=`<div class="acts"><button class="btn main" data-ch="${i}">Cambiar carta</button><button class="btn" data-mv="${i}">Mover</button><button class="btn" data-rm="${i}">Quitar</button><button class="btn" data-x>Cerrar</button></div>`;
+  d.setAttribute('style',k.c?cloth(k.c):'');
+  d.innerHTML=k.back?`<div class="db"><h2>Carta boca abajo</h2><p>Vale 0 puntos y no aporta escudos, coste ni estandarte.</p>${a}</div>`
+  :`<div class="dh">${ic('c-'+k.c.id,'')}</div><div class="db"><h2>${esc(k.c.es)}</h2><p class="mt"><span class="coin">${k.c.cost}</span>${k.c.sh.map(shd).join('')} ${DK[k.c.deck]} · ${esc(k.c.en)}</p><p>${why(k)}</p><p class="num" style="font-size:34px">${k.pts} ${k.pts===1?'punto':'puntos'}</p>${a}</div>`;d.showModal()}
+function help(){const d=$('dlg');d.removeAttribute('style');d.innerHTML=`<div class="db"><h2>Cómo puntúa</h2>
+<p>Coloca las 9 cartas en la misma posición que en la mesa: muchas dependen de su fila o columna.</p>
+<p>Cada carta suma lo que dice su pergamino. Cada llave vale 1 punto. Las cartas boca abajo valen 0 y no cuentan para nada más, salvo para las que miran si tienes alguna.</p>
+<p>Apunta todo tu oro, también el que ya está sobre las bolsas. La app llena las bolsas hasta su tope; el resto solo desempata. Si también empata el oro, se comparte la victoria.</p>
+<p>«Fila y columna» cuenta la propia carta una sola vez. Los costes son los impresos, sin descuentos.</p>
+<p class="note">Herramienta no oficial hecha por aficionados. Castle Combo es de Grégory Grard y Mathieu Roussel, ilustrado por Stéphane Escapa y editado por Catch Up Games. Los nombres en español son una traducción propia y pueden variar respecto a tus cartas: busca también por el nombre en inglés, el coste o los escudos.</p>
+<p class="note">Los emblemas no son las ilustraciones del juego: son de Lorc, Delapouite, Skoll, Cathelineau, Caro Asercion y Darkzaitzev, de <a href="https://game-icons.net">game-icons.net</a>, con licencia <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+<div class="acts"><button class="btn main" data-x>Cerrar</button></div></div>`;d.showModal()}
+document.addEventListener('click',e=>{if(e.target===$('dlg'))return $('dlg').close();const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(b.id==='b-undo'){st=JSON.parse(undoTo);$('toast').hidden=true;move=null;sel=empty();draw()}
+  else if(b.id==='b-help')help();
+  else if(b.id==='b-new'){const o=snap();st.p.forEach(p=>{p.c=Array(9).fill(null);p.k=p.g=0});st.cur=0;move=null;sel=0;draw();toast('Tableros vacíos. Los nombres se mantienen.',o)}
+  else if(b.id==='b-add'){let n=st.p.length+1;while(st.p.some(p=>p.name==='Jugador '+n))n++;st.p.push(pl(n));st.cur=st.p.length-1;move=null;sel=0;draw()}
+  else if(b.id==='b-del'){const o=snap(),n=me().name;st.p.splice(st.cur,1);st.cur=Math.max(0,st.cur-1);move=null;sel=empty();draw();toast(`${n}: fuera de la partida.`,o)}
+  else if(b.id==='b-close')sheet(false);
+  else if(b.id==='b-back')put('x');
+  else if(b.id==='b-clear'){F={d:'',s:'',c:''};$('q').value='';drawPick()}
+  else if(d.p){st.cur=+d.p;move=null;sel=empty();draw();$('flags').children[st.cur].focus({preventScroll:true})}
+  else if(d.i){const i=+d.i,p=me();if(move!==null){[p.c[move],p.c[i]]=[p.c[i],p.c[move]];move=null;sel=empty();draw();$('board').children[i].focus({preventScroll:true})}
+    else if(p.c[i])openCell(i);else{sel=i;draw();sheet(true);if(wide.matches)$('q').focus({preventScroll:true})}}
+  else if(d.c)put(d.c);
+  else if(d.st){const[k,v]=d.st.split(','),p=me();p[k]=Math.min(k==='k'?99:199,Math.max(0,p[k]+ +v));$(k).value=p[k];drawFlags();drawBoard();save()}
+  else if('fd'in d){F.d=d.fd;drawPick();$('f1').querySelector(`[data-fd="${d.fd}"]`).focus({preventScroll:true})}
+  else if(d.fs){F.s=F.s===d.fs?'':d.fs;drawPick();$('f2').querySelector(`[data-fs="${d.fs}"]`).focus({preventScroll:true})}
+  else if('exp'in d){st.exp=!st.exp;drawPick();save();$('f2').querySelector('[data-exp]').focus({preventScroll:true})}
+  else if(d.ch){$('dlg').close();sel=+d.ch;draw();sheet(true)}
+  else if(d.mv){$('dlg').close();move=+d.mv;drawBoard()}
+  else if(d.rm){const o=snap();$('dlg').close();me().c[+d.rm]=null;sel=empty();draw();toast('Carta quitada.',o)}
+  else if('x'in d)$('dlg').close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dlg').open){if(move!==null){move=null;drawBoard()}else if(document.body.classList.contains('pk'))sheet(false)}});
+document.addEventListener('change',e=>{if(e.target.id==='fc'){F.c=e.target.value;drawList()}});
+$('q').addEventListener('input',drawList);
+for(const k of['k','g']){$(k).addEventListener('input',()=>{me()[k]=Math.min(k==='k'?99:199,Math.max(0,Math.floor(+$(k).value)||0));drawFlags();drawBoard();save()});$(k).addEventListener('focus',()=>$(k).select());$(k).addEventListener('blur',()=>$(k).value=me()[k])}
+$('name').addEventListener('input',()=>{me().name=$('name').value.trim()||'Jugador '+(st.cur+1);drawFlags();drawList();save()});
+$('name').addEventListener('blur',()=>$('name').value=me().name);
+function start(d){let s=d;if(!valid(s)){try{s=JSON.parse(localStorage.getItem(KEY))}catch{}}if(valid(s))st={...fresh(),...s};sel=empty();draw()}
+const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
